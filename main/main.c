@@ -43,7 +43,12 @@ void app_main(void) {
 
     ESP_ERROR_CHECK(espwin_app_runtime_init());
 
-    espwin_ui_file_explorer_start();
+    // Initialize UI system (includes OS manager and persistent footer)
+    ESP_ERROR_CHECK(espwin_ui_init());
+    
+    espwin_app_file_explorer_init();
+    
+    espwin_os_show_home();
 
     ESP_LOGI(TAG, "ESPWin initialization complete");
     

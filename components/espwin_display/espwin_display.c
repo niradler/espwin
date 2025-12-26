@@ -108,6 +108,10 @@ esp_err_t espwin_display_init(void) {
     disp_drv.draw_buf = &disp_buf;
     disp = lv_disp_drv_register(&disp_drv);
     
+    // Initialize theme AFTER display is created
+    lv_theme_t *th = lv_theme_default_init(disp, lv_color_hex(0xFF8C00), lv_color_hex(0x444444), false, &lv_font_montserrat_14);
+    lv_disp_set_theme(disp, th);
+    
     const esp_timer_create_args_t lvgl_tick_timer_args = {
         .callback = &lvgl_tick_timer_cb,
         .name = "lvgl_tick"
