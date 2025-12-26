@@ -1,0 +1,19 @@
+{
+    "name": "Hello World",
+    "version": "1.0.0",
+    "author": "ESPWin Team",
+    "description": "Simple hello world demonstration app",
+    "entry_point": "app_main",
+    "resources": {
+        "heap_kb": 32,
+        "needs_display": true,
+        "needs_touch": true,
+        "needs_wifi": false,
+        "needs_ble": false,
+        "needs_storage": false
+    },
+    "permissions": [
+        "display",
+        "touch"
+    ]
+}

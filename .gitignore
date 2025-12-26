@@ -1,0 +1,13 @@
+.DS_Store
+*.o
+*.a
+*.elf
+*.bin
+*.map
+build/
+sdkconfig
+sdkconfig.old
+dependencies.lock
+managed_components/
+*.app
+

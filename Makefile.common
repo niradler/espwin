@@ -1,0 +1,59 @@
+# Common Makefile variables and functions for ESPWin
+
+ifndef ESPWIN_ROOT
+$(error ESPWIN_ROOT is not defined)
+endif
+
+SHELL := /bin/bash
+
+RED    := \033[0;31m
+GREEN  := \033[0;32m
+YELLOW := \033[0;33m
+BLUE   := \033[0;34m
+NC     := \033[0m
+
+define print_header
+	@echo "$(BLUE)========================================$(NC)"
+	@echo "$(BLUE)$(1)$(NC)"
+	@echo "$(BLUE)========================================$(NC)"
+endef
+
+define print_success
+	@echo "$(GREEN)✓ $(1)$(NC)"
+endef
+
+define print_error
+	@echo "$(RED)✗ $(1)$(NC)"
+endef
+
+define print_warning
+	@echo "$(YELLOW)⚠ $(1)$(NC)"
+endef
+
+define check_idf
+	@if [ -z "$$IDF_PATH" ]; then \
+		$(call print_error,"IDF_PATH not set"); \
+		echo "Run: . \$$IDF_PATH/export.sh"; \
+		exit 1; \
+	fi
+endef
+
+define check_port
+	@if [ -z "$(PORT)" ]; then \
+		$(call print_warning,"PORT not specified, using default: $(DEFAULT_PORT)"); \
+	fi
+endef
+
+IDF_PY := idf.py
+PYTHON := python3
+
+DEFAULT_PORT := COM3
+DEFAULT_BAUD := 115200
+
+ESP_TARGET := esp32
+
+COMPONENTS_DIR := $(ESPWIN_ROOT)/components
+EXAMPLES_DIR := $(ESPWIN_ROOT)/examples
+TOOLS_DIR := $(ESPWIN_ROOT)/tools
+DOCS_DIR := $(ESPWIN_ROOT)/docs
+
