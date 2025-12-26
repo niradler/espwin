@@ -43,7 +43,7 @@ void app_main(void) {
 
     ESP_ERROR_CHECK(espwin_app_runtime_init());
 
-    espwin_ui_show_welcome();
+    espwin_ui_file_explorer_start();
 
     ESP_LOGI(TAG, "ESPWin initialization complete");
     

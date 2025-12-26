@@ -255,10 +255,62 @@ sudo usermod -a -G dialout $USER
 
 ### Display/Touch Issues
 
-- Verify pin configuration in `components/espwin_bsp/include/espwin_bsp.h`
-- Check backlight GPIO (21)
-- Test with known working display
-- See `TROUBLESHOOTING.md` for detailed troubleshooting log
+**✅ RESOLVED - Touch Working with Software SPI**
+
+The CYD 2USB touch controller **CANNOT share the display's SPI bus**. The fix requires:
+
+1. **Dedicated Touch Pins:**
+
+   - Touch MOSI: GPIO 32 (NOT shared with display)
+   - Touch SCLK: GPIO 25 (NOT shared with display)
+   - Touch MISO: GPIO 39 (separate from display)
+   - Touch CS: GPIO 33
+   - Touch IRQ: GPIO 36
+
+2. **Software SPI (Bit-Banging):**
+
+   - Touch uses software SPI implementation (bit-banging)
+   - ~500kHz clock speed (sufficient for XPT2046)
+   - No hardware SPI bus conflicts
+
+3. **Display SPI (Hardware):**
+   - Display uses SPI2_HOST (HSPI)
+   - Display MOSI: GPIO 13
+   - Display SCLK: GPIO 14
+   - Display MISO: Not used (-1)
+
+**Key Learning:** ESP32 has limited SPI buses (SPI1 for flash, SPI2/HSPI, SPI3/VSPI). On CYD 2USB, the touch controller uses different physical pins than the display and requires software SPI to avoid bus conflicts.
+
+See `components/espwin_touch/espwin_touch.c` for the software SPI implementation.
+
+## Technical Details
+
+### SPI Bus Configuration
+
+The ESP32 has 3 SPI buses, but only 2 are available for peripherals:
+
+- **SPI1_HOST**: Used by flash memory (unavailable)
+- **SPI2_HOST (HSPI)**: Used by display (ST7789)
+- **SPI3_HOST (VSPI)**: Used by SD card
+
+**Touch Controller:** Uses **software SPI** (bit-banging) with dedicated pins (32, 25, 39). This avoids conflicts with the display and SD card hardware SPI buses.
+
+### Why Software SPI for Touch?
+
+1. **Pin Limitation:** Touch controller uses different physical pins than display
+2. **Bus Conflicts:** Sharing hardware SPI between display (DMA) and touch (polling) causes read failures
+3. **Performance:** Touch is slow (2MHz max), software SPI at ~500kHz is sufficient
+4. **Reliability:** Eliminates SPI bus contention and timing issues
+
+### Architecture
+
+```
+Display (ST7789)  →  SPI2_HOST (HSPI) - Hardware SPI + DMA
+SD Card (FAT32)   →  SPI3_HOST (VSPI) - Hardware SPI + DMA
+Touch (XPT2046)   →  Software SPI      - GPIO bit-banging
+```
+
+This configuration ensures all peripherals operate independently without conflicts.
 
 ## Roadmap
 
@@ -285,32 +337,36 @@ sudo usermod -a -G dialout $USER
 - OTA updates
 - Multiple board support
 
-## Pin Configuration (CYD 2USB)
+## Pin Configuration (CYD 2USB) - VERIFIED WORKING
 
-| Function | Pin | Function  | Pin |
-| -------- | --- | --------- | --- |
-| LCD MOSI | 13  | Touch CS  | 33  |
-| LCD SCLK | 14  | Touch IRQ | 36  |
-| LCD CS   | 15  | SD MISO   | 19  |
-| LCD DC   | 2   | SD MOSI   | 23  |
-| LCD BL   | 21  | SD SCLK   | 18  |
-| LED      | 4   | SD CS     | 5   |
+| Function | Pin | Function   | Pin |
+| -------- | --- | ---------- | --- |
+| LCD MOSI | 13  | Touch MOSI | 32  |
+| LCD SCLK | 14  | Touch SCLK | 25  |
+| LCD CS   | 15  | Touch MISO | 39  |
+| LCD DC   | 2   | Touch CS   | 33  |
+| LCD BL   | 21  | Touch IRQ  | 36  |
+| SD MISO  | 19  | SD MOSI    | 23  |
+| SD SCLK  | 18  | SD CS      | 5   |
+| LED      | 4   |            |     |
+
+**CRITICAL:** Touch uses **separate pins** and **software SPI** - it CANNOT share the display's hardware SPI bus.
 
 ## Component Status
 
-| Component     | Status      | Notes                |
-| ------------- | ----------- | -------------------- |
-| Build System  | ✅ Complete | ESP-IDF + Makefiles  |
-| BSP           | ✅ Complete | CYD 2USB support     |
-| Display       | ✅ Complete | ST7789 + LVGL        |
-| Touch         | ✅ Complete | XPT2046              |
-| SD Card       | ✅ Complete | FAT32                |
-| File Explorer | ✅ Complete | MVP UI               |
-| App API       | ✅ Complete | Display + System     |
-| Sample App    | ✅ Complete | Hello World          |
-| ELF Loader    | ⏳ TODO     | Needs esp_elf_loader |
-| WiFi API      | ⏳ TODO     | Stubs only           |
-| BLE API       | ⏳ TODO     | Stubs only           |
+| Component     | Status      | Notes                  |
+| ------------- | ----------- | ---------------------- |
+| Build System  | ✅ Complete | ESP-IDF + Makefiles    |
+| BSP           | ✅ Complete | CYD 2USB support       |
+| Display       | ✅ Complete | ST7789 + LVGL          |
+| Touch         | ✅ Complete | XPT2046 (Software SPI) |
+| SD Card       | ✅ Complete | FAT32                  |
+| File Explorer | ✅ Complete | MVP UI                 |
+| App API       | ✅ Complete | Display + System       |
+| Sample App    | ✅ Complete | Hello World            |
+| ELF Loader    | ⏳ TODO     | Needs esp_elf_loader   |
+| WiFi API      | ⏳ TODO     | Stubs only             |
+| BLE API       | ⏳ TODO     | Stubs only             |
 
 ## License
 
