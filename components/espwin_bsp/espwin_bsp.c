@@ -27,8 +27,8 @@ static espwin_bsp_config_t bsp_config = {
     
     .led_pin = ESPWIN_PIN_LED,
     
-    .lcd_spi_host = SPI3_HOST,
-    .sd_spi_host = SPI1_HOST,
+    .lcd_spi_host = SPI2_HOST,
+    .sd_spi_host = SPI3_HOST,
     .touch_spi_host = SPI2_HOST,
 };
 

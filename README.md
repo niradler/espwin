@@ -258,6 +258,7 @@ sudo usermod -a -G dialout $USER
 - Verify pin configuration in `components/espwin_bsp/include/espwin_bsp.h`
 - Check backlight GPIO (21)
 - Test with known working display
+- See `TROUBLESHOOTING.md` for detailed troubleshooting log
 
 ## Roadmap
 
